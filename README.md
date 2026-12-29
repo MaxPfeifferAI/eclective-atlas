@@ -1,6 +1,6 @@
 # Eclective Atlas — Claude Code plugin
 
-Connect Claude Code to **Eclective reporting and Mystery Diner coordination** in one step. This
+Connect Claude Code to **Eclective reporting, Mystery Diner coordination, and superadmin user management** in one step. This
 repo is a Claude Code **plugin marketplace** containing a single plugin
 (`eclective-atlas`) that bundles:
 
@@ -95,3 +95,17 @@ complete templates, including the visit steps, questionnaire, weights, photo
 rules and briefing defaults. Schedule with `template_slug` and optionally a
 specific revision. Assigned visits keep their original template. Refresh the
 MCP tool catalogue after installing the update; existing credentials still work.
+
+
+## Superadmin user and role management (1.3.0)
+
+Superadmins can also manage dashboard users, roles, per-venue access,
+invitations, and account recovery through MCP:
+
+- Inspect accounts and invites with `list_users`, `get_user`, and `list_invitations`.
+- Update primary roles (`superadmin`, `admin`, `operator`, `viewer`, `investor`),
+  additive access (`marketing_access`, `investor_access`), assigned `venue_slugs`,
+  or active status with `update_user` and `set_user_venues`.
+- Send or revoke invitations (`invite_user`, `revoke_invitation`) and send
+  password-reset or MFA-reset notifications (`send_user_password_reset`,
+  `reset_user_mfa`).

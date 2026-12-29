@@ -5,7 +5,7 @@
     {
       "name": "eclective-atlas",
       "source": "./plugin",
-      "description": "MCP access to Eclective reporting and Mystery Diner approvals, scheduling and coordination, using your existing permissions. Requires a Personal Access Token in $ECLECTIVE_PAT."
+      "description": "MCP access to Eclective reporting, Mystery Diner coordination, and superadmin user and role management, using your existing permissions. Requires a Personal Access Token in $ECLECTIVE_PAT."
     }
   ]
 }
