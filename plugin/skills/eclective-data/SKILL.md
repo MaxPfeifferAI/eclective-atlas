@@ -1,21 +1,24 @@
 ---
 name: eclective-data
 description: >-
-  Query Eclective Hospitality's weekly venue reporting data — revenue,
+  Query Eclective Hospitality's weekly venue reporting data (revenue,
   covers, budgets, KPIs, labour, COGS, reviews, email/web marketing,
-  delivery, booking heatmaps and Mystery Diner coordination — through the `eclective` MCP server.
+  delivery, booking heatmaps), coordinate Mystery Diner visits, and administer
+  dashboard users and roles (superadmin) through the `eclective` MCP server.
   Use whenever the user asks about venue performance, a weekly report,
   portfolio/group totals, ad-hoc SQL, diner applications and approvals, matching,
-  visit scheduling, briefings, reminders or report publication.
+  visit scheduling, briefings, reminders, report publication, or managing
+  dashboard users, roles, invitations, and venue access.
 ---
 
 # Eclective reporting data
 
 The **`eclective`** MCP server provides venue-scoped reporting reads and
-superadmin-only Mystery Diner operations. Coordinator tools can create or edit
-assignments, email diners, send push notifications and change publication.
+superadmin-only Mystery Diner and user/role administration operations. Coordinator
+and account tools can create or edit assignments, manage user roles and venue
+access, send invitations or recovery emails, and send push notifications.
 Use them only within the user's requested scope. Reporting SQL remains read-only;
-never use SQL to bypass the coordinator endpoints or their role checks.
+never use SQL to bypass the coordinator or admin endpoints or their role checks.
 
 If connecting to MCP fails with **401**, check for a missing, expired or revoked
 PAT. The user can mint one at the dashboard **Settings → API tokens** page and export it:
@@ -184,3 +187,30 @@ unrequested content when editing. The app supports rating, yes/no, yes/no/N/A
 and information questions; arbitrary code, new widget types and AI scoring
 formulas are not supported. Do not weaken photo requirements or scoring rules
 unless the user asked. QA short is for Test Kitchen only.
+
+
+## User and role administration (superadmin)
+
+Superadmins can inspect and manage dashboard users, roles, per-venue access,
+invitations, and account recovery through MCP. Regular `admin`, `operator`,
+`viewer`, and `investor` callers receive `403`.
+
+| Tool | Purpose |
+| --- | --- |
+| `list_users(include_inactive?)` | List dashboard users, primary `role`, `additive_roles`, `marketing_access`, `investor_access`, `venue_slugs`, `active`, and `mfa_enrolled` |
+| `get_user(email)` | Inspect one user's complete role, additive access, active/MFA state, and `venue_slugs` |
+| `update_user(email, role?, marketing_access?, investor_access?, venue_slugs?, active?, name?)` | Change primary `role` (`superadmin`, `admin`, `operator`, `viewer`, `investor`), toggle `marketing_access` / `investor_access`, replace `venue_slugs`, or enable/disable the account |
+| `set_user_venues(email, venue_slugs)` | Replace reporting `venue_slugs` for an `operator` or `viewer` account |
+| `list_invitations()` | List pending, accepted, and revoked user invitations |
+| `invite_user(email, name, role, venue_slugs?)` | Invite a new or inactive user as `admin`, `operator`, or `viewer` and send the invite email |
+| `revoke_invitation(email)` | Revoke any pending unaccepted invitation for `email` |
+| `send_user_password_reset(email)` | Send a password-reset email to an active user |
+| `reset_user_mfa(email)` | Clear TOTP MFA so the user re-enrols at next sign-in and send a notification email |
+
+Role and scoping rules:
+
+1. `admin` and `superadmin` accounts always see all reporting venues (`unrestricted_venues: true`); do not pass `venue_slugs` when assigning `admin` or `superadmin`.
+2. `operator` and `viewer` accounts only see the reporting venues in `venue_slugs`. Discover valid reporting venue slugs with `list_venues()` first.
+3. `marketing_access` grants the Sales & Marketing view; `investor_access` grants all-estate Investor P&L access. `superadmin` implicitly holds both.
+4. `invite_user` creates invitations for `admin`, `operator`, or `viewer`. Once the recipient accepts, call `update_user` if they also need `superadmin`, `investor`, or `marketing_access`.
+5. `update_user`, `set_user_venues`, and `revoke_invitation` send no emails; `invite_user`, `send_user_password_reset`, and `reset_user_mfa` send emails to the target address. You cannot demote or disable your own superadmin account.
